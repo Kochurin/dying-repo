@@ -115,7 +115,7 @@ function step(game) {
   if (game.queue.length) game.heading = game.queue.shift();
   const head = nextHead(game);
   const ate = same(head, game.apple);
-  if (!ate) game.snake.pop();
+// † line 118, day 1
   if (outside(head) || hits(game.snake, head)) return (game.mood = "crashed");
   game.snake.unshift(head);
   ageGold(game);
