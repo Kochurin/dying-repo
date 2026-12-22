@@ -1,15 +1,7 @@
 {
-  "status": "alive",
-  "day": 1,
+  "status": "unborn",
+  "paused": true,
+  "day": 0,
   "misses": 0,
-  "log": [
-    {
-      "type": "cut",
-      "day": 1,
-      "date": "2026-12-22",
-      "line": 118,
-      "text": "  if (!ate) game.snake.pop();"
-    }
-  ],
-  "born": "2026-12-22"
+  "log": []
 }
