@@ -1,0 +1,10 @@
+{
+  "name": "dying-repo",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "pulse": "node scripts/pulse.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

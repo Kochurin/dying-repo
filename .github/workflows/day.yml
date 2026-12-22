@@ -1,0 +1,48 @@
+name: A day passes
+
+# GitHub may delay or drop a scheduled run, so there is a second chance later.
+# The script acts only once per date.
+on:
+  schedule:
+    - cron: "17 15 * * *"
+    - cron: "47 18 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  day:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: One line dies
+        run: |
+          git config user.name "time"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3 4 5; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            message="$(node scripts/day.mjs)"
+            echo "$message"
+            git add state.json game.js
+            git diff --cached --quiet && exit 0
+            git commit -q -m "$message"
+            git push -q origin HEAD:main && exit 0
+          done
+          exit 1
+
+  page:
+    needs: day
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/page.yml

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; worker-src blob:; style-src 'self'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>The Dying Repository</title>
+<meta name="description" content="A game of 100 lines. One random line is deleted every day. Strangers keep it alive.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23c4122f' d='M7 1h2v4h4v2H9v8H7V7H3V5h4z'/%3E%3C/svg%3E">
+<link rel="alternate" type="application/rss+xml" title="Obituaries" href="feed.xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <p class="name">The Dying Repository</p>
+  <h1 id="day">Day …</h1>
+  <p class="lead">This snake is 100 lines of code. Every day one of them is deleted at random, and it can never be written the same way again. Strangers write new ones.</p>
+  <p id="state" class="state" role="status"></p>
+</header>
+
+<main>
+  <section class="time" aria-label="Time machine">
+    <label for="slider" id="when">Today</label>
+    <input id="slider" type="range" min="0" max="0" value="0">
+    <button id="today" type="button" hidden>Back to today</button>
+  </section>
+
+  <div class="patient">
+    <section class="left" aria-label="The game">
+      <div class="screen">
+        <pre id="screen" tabindex="0" aria-label="Snake. Use the arrow keys."></pre>
+        <div id="cover" class="cover"><p id="message"></p><button id="play" type="button">Play</button></div>
+      </div>
+      <div class="bar"><span id="score">Score 0</span><button id="pause" type="button" disabled>Pause</button></div>
+      <div class="pad" aria-label="Controls">
+        <button type="button" data-turn="up" aria-label="Up">↑</button>
+        <button type="button" data-turn="left" aria-label="Left">←</button>
+        <button type="button" data-turn="down" aria-label="Down">↓</button>
+        <button type="button" data-turn="right" aria-label="Right">→</button>
+      </div>
+      <h2>Vital signs</h2>
+      <ul id="signs" class="signs"></ul>
+    </section>
+
+    <section class="right" aria-label="The code">
+      <p id="count" class="count"></p>
+      <ol id="code" class="code"></ol>
+    </section>
+  </div>
+
+  <section id="help" class="help"></section>
+
+  <section class="columns">
+    <div>
+      <h2>Who kept it alive</h2>
+      <ol id="people" class="people"></ol>
+      <p id="oncall" class="oncall"></p>
+    </div>
+    <div>
+      <h2>Lines that died</h2>
+      <ol id="graves" class="graves"></ol>
+    </div>
+  </section>
+
+  <section class="rules">
+    <h2>Rules</h2>
+    <ul>
+      <li>One original line dies every day.</li>
+      <li>A dead line cannot come back. Its replacement must do the same job in different words.</li>
+      <li>One person can give the snake one line, once.</li>
+      <li>The first line that works is accepted by a robot. Others that work on the same day make their authors doctors on call.</li>
+      <li>After seven days in a row without a pulse the snake is dead, and the repository is closed for good.</li>
+      <li>If it lives until all 100 original lines are gone, it is free.</li>
+    </ul>
+  </section>
+</main>
+<footer><a id="source" href="#">Source</a> <a href="feed.xml">Obituaries by RSS</a></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
