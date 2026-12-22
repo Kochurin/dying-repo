@@ -8,7 +8,7 @@ const el = (tag, text = "", className = "") => {
 const link = (text, href) => Object.assign(el("a", text), { href });
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-const [{ birth, state, repo }, vitalsSource] = await Promise.all([
+const [{ birth, taboo, state, repo }, vitalsSource] = await Promise.all([
   fetch("data.json").then((r) => r.json()),
   fetch("vitals.js").then((r) => r.text()),
 ]);
@@ -21,7 +21,7 @@ function bodyOn(day) {
   const lines = birth.map((text, i) => ({ n: i + 1, text, kind: "original" }));
   for (const e of state.log) {
     if (e.day > day) continue;
-    if (e.type === "cut") lines[e.line - 1] = { n: e.line, text: `// † line ${e.line}, day ${e.day}`, kind: "hole", day: e.day, was: e.text };
+    if (e.type === "cut") lines[e.line - 1] = { n: e.line, text: `// † line ${e.line}, day ${e.day}${taboo[e.line] ? `, never again: ${taboo[e.line].join(" ")}` : ""}`, kind: "hole", day: e.day, was: e.text };
     if (e.type === "heal") lines[e.line - 1] = { n: e.line, text: e.text, kind: "healed", day: e.day, by: e.by, pr: e.pr };
   }
   return lines;
@@ -216,6 +216,7 @@ function help() {
   for (const h of holes) {
     const p = el("p", `Line ${h.n} was `);
     p.append(el("code", h.was.trim()));
+    if (taboo[h.n]) p.append(". Write it without ", ...taboo[h.n].flatMap((t, i) => (i ? [" and ", el("code", t)] : [el("code", t)])), ".");
     box.append(p);
   }
   const steps = el("ol");

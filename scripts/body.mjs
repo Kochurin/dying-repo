@@ -2,6 +2,7 @@
 import { randomInt } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { pulse } from "./pulse.mjs";
+import { TABOO } from "./taboo.mjs";
 
 export const DAYS_WITHOUT_PULSE = 7;
 export const MAX_LENGTH = 100;
@@ -19,7 +20,7 @@ export function save(state) {
   writeFileSync(new URL("game.js", root), compose(state));
 }
 
-export const tombstone = (cut) => `// † line ${cut.line}, day ${cut.day}`;
+export const tombstone = (cut) => `// † line ${cut.line}, day ${cut.day}${TABOO[cut.line] ? `, never again: ${TABOO[cut.line].join(" ")}` : ""}`;
 
 // game.js is always derived from the birth text and the log.
 export function compose(state) {
@@ -92,7 +93,7 @@ export function tick(state, date, pick = randomInt) {
 // --- Reading a repair -------------------------------------------------------
 
 const KEYWORDS = new Set("const let if else return for of while function true false null undefined".split(" "));
-const EXTRA = "Math min max abs floor sign Array from length push pop shift unshift concat slice at map filter every some includes find findIndex reduce forEach keys entries i j k n a b c x y value result next item index row column acc sum".split(" ");
+const EXTRA = "Math min max abs floor sign Array from length push pop shift unshift concat slice at map filter every some includes find findIndex reduce forEach keys entries splice indexOf reverse flat flatMap i j k n a b c x y value result next item index row column acc sum".split(" ");
 const LEXEME = /\s+|([A-Za-z_$][\w$]*)|(\d+(?:\.\d+)?)|("[^"\\]*")|(\.\.\.|=>|[=!]==?|[<>]=|&&=|\|\|=|\?\?=|&&|\|\||\?\?|\?\.|\+\+|--|\*\*|[-+*/%]=|[-+*/%<>=!?:.,;(){}[\]])/y;
 
 export function lex(text) {
@@ -136,7 +137,7 @@ export function readRepair(files) {
   const patch = (files[0].patch ?? "").split("\n").filter((l) => !l.startsWith("\\"));
   const removed = patch.filter((l) => l.startsWith("-")).map((l) => l.slice(1).replace(/\r$/, ""));
   const added = patch.filter((l) => l.startsWith("+")).map((l) => l.slice(1).replace(/\r$/, ""));
-  const grave = removed.length === 1 && /^\/\/ † line (\d+), day (\d+)$/.exec(removed[0]);
+  const grave = removed.length === 1 && /^\/\/ † line (\d+), day (\d+)(, never again: .*)?$/.exec(removed[0]);
   if (!grave || added.length !== 1) throw new Error("A repair replaces one tombstone (a line that starts with `// †`) with one line of code. Everything else must stay as it is.");
   readLine(added[0]);
   return { line: Number(grave[1]), text: added[0].trimEnd() };
@@ -157,6 +158,10 @@ export function examine(state, { login, type = "User", line, text }) {
     return reject(error.message);
   }
   if (essence(text) === essence(cut.text)) return reject("This is the line that died. The dead do not come back: write it in a different way. Swapping `const` and `let`, or moving brackets and spaces, is not enough.");
+
+  const used = new Set(lex(text).map((t) => t.text));
+  const taboo = (TABOO[line] ?? []).filter((t) => used.has(t));
+  if (taboo.length) return reject(`${taboo.map((t) => `\`${t}\``).join(" and ")} died with this line. Write it without ${taboo.length > 1 ? "them" : "it"}.`);
 
   const mine = (e) => e.by?.toLowerCase() === login.toLowerCase();
   const open = wounds(state).includes(line);

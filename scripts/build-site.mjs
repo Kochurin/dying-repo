@@ -1,6 +1,7 @@
 // Usage: node scripts/build-site.mjs [state.json] [output folder]
 import { cpSync, writeFileSync } from "node:fs";
 import { BIRTH, load } from "./body.mjs";
+import { TABOO } from "./taboo.mjs";
 
 const [, , stateFile, out = "_site"] = process.argv;
 const repo = process.env.GITHUB_REPOSITORY ?? "Kochurin/dying-repo";
@@ -10,7 +11,7 @@ const state = load(stateFile);
 
 cpSync("site", out, { recursive: true });
 cpSync("scripts/vitals.mjs", `${out}/vitals.js`);
-writeFileSync(`${out}/data.json`, JSON.stringify({ birth: BIRTH, state, repo }));
+writeFileSync(`${out}/data.json`, JSON.stringify({ birth: BIRTH, taboo: TABOO, state, repo }));
 
 const xml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const items = state.log.filter((e) => e.type !== "assist").slice(-40).reverse().map((e) => {

@@ -17,7 +17,7 @@ test("one line dies per day, and only once per date", () => {
   const one = tick(unborn, date(1));
   assert.equal(one.day, 1);
   assert.equal(wounds(one).length, 1);
-  assert.match(compose(one), /^\/\/ † line \d+, day 1$/m);
+  assert.match(compose(one), /^\/\/ † line \d+, day 1(, never again: .+)?$/m);
   assert.deepEqual(tick(one, date(1)), one);
 });
 
@@ -43,13 +43,13 @@ test("a repair must be new, right, and from a new person", () => {
   const say = (text, login = "ann") => examine(state, { login, line, text });
   assert.match(say("  return a.x === b.x && a.y === b.y;").reason, /died/);
   assert.match(say("return ((a.x === b.x) && (a.y===b.y))").reason, /died/);
-  assert.match(say("  return a.x === b.x;").reason, /recover/);
-  assert.equal(say("  return b.x === a.x && b.y === a.y;").verdict, "heal");
-  assert.match(examine(state, { login: "robo", type: "Bot", line, text: "  return b.x === a.x && b.y === a.y;" }).reason, /people/);
+  assert.match(say("  return !(a.x - b.x);").reason, /recover/);
+  assert.equal(say("  return !(a.x - b.x || a.y - b.y);").verdict, "heal");
+  assert.match(examine(state, { login: "robo", type: "Bot", line, text: "  return !(a.x - b.x || a.y - b.y);" }).reason, /people/);
 
-  const healed = apply(state, { verdict: "heal", login: "ann", pr: 1, line, text: "  return b.x === a.x && b.y === a.y;", date: date(1) });
+  const healed = apply(state, { verdict: "heal", login: "ann", pr: 1, line, text: "  return !(a.x - b.x || a.y - b.y);", date: date(1) });
   assert.ok(pulse(compose(healed)).alive);
-  assert.equal(examine(healed, { login: "bob", line, text: "  return !(a.x !== b.x || a.y !== b.y);" }).verdict, "assist");
+  assert.equal(examine(healed, { login: "bob", line, text: "  return !(b.x - a.x || b.y - a.y);" }).verdict, "assist");
   const second = cutLine(healed, 1, 2);
   assert.match(examine(second, { login: "Ann", line: 1, text: "const WIDTH = 8 + 8;" }).reason, /once/);
 });
@@ -65,6 +65,14 @@ test("a swap of const and let is not a repair", () => {
 test("letters cannot be assembled into new code", () => {
   const sneaky = `const api = () => 1; const k = "constructor"; api[k]("return 1")();`;
   assert.ok(!pulse(BIRTH.join("\n") + "\n" + sneaky).alive);
+});
+
+test("words that died with a line stay dead", () => {
+  const line = lineOf("  if (!ate) game.snake.pop();");
+  const state = cutLine(unborn, line);
+  assert.match(compose(state), /^\/\/ † line \d+, day 1, never again: ! pop$/m);
+  assert.match(examine(state, { login: "ann", line, text: "if (ate === false) game.snake.pop();" }).reason, /pop/);
+  assert.deepEqual(readRepair([{ filename: "game.js", status: "modified", patch: "@@\n-// † line 118, day 1, never again: ! pop\n+x = 1;" }]).line, 118);
 });
 
 test("each wound can be healed on its own", () => {

@@ -10,6 +10,7 @@ It stays alive only while people keep writing new lines for it.
 
 1. Open [`game.js`](game.js) and find a line that starts with `// †`. A line of code used to be there.
 2. Replace it with one line that does the same job **in different words**. The dead line itself is not accepted, even with other spaces or brackets, or with `const` and `let` swapped.
+   The gravestone may also say `never again: pop !`. Those words died with the line, and your replacement may not use them.
 3. Open a pull request. A robot examines the snake and answers in a minute or two.
 
 The original text is in [`birth/game.js`](birth/game.js), so you can always see what the lost line did. To take the pulse at home, run `npm run pulse` with Node 24 or newer. There is nothing to install.
@@ -18,6 +19,7 @@ The original text is in [`birth/game.js`](birth/game.js), so you can always see 
 
 - One original line dies every day. Lines made only of brackets are bones, and bones do not die.
 - One person can give the snake one line, once.
+- Some words die with their line. Every line still has at least one answer.
 - The first line that works is merged. If yours also works but comes later that day, you join the doctors on call and keep your own line for another day.
 - Use only names and strings that are already in the game. No comments, up to 100 characters.
 - After seven days in a row without a pulse the snake is dead. The repository is closed and does not come back.
